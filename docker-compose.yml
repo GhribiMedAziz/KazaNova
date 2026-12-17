@@ -1,0 +1,118 @@
+services:
+  # =========================================================================
+  # BASES DE DONNÉES & BROKER DE MESSAGES
+  # =========================================================================
+  db-utilisateur:
+    image: mysql:8.0
+    container_name: kazanova-db-utilisateur
+    environment:
+      MYSQL_DATABASE: db_utilisateur
+      MYSQL_USER: kazanova
+      MYSQL_PASSWORD: kazanova_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "3311:3306"
+    volumes:
+      - db_utilisateur_data:/var/lib/mysql
+    networks:
+      - kazanova-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-ukazanova", "-pkazanova_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: kazanova-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: kazanova
+      RABBITMQ_DEFAULT_PASS: kazanova_password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - kazanova-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # =========================================================================
+  # INFRASTRUCTURE MICROSERVICES (EUREKA + API GATEWAY)
+  # =========================================================================
+  eureka-server:
+    build:
+      context: ./eureka-server
+    container_name: kazanova-eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - kazanova-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8761/actuator/health | grep -q UP || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    container_name: kazanova-api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:-KazanovaSuperSecretKeyForJwtSigningMustBeAtLeast256BitsLong2026!}
+    depends_on:
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - kazanova-net
+
+  # =========================================================================
+  # MICROSERVICES MÉTIER
+  # =========================================================================
+  utilisateur-service:
+    build:
+      context: ./utilisateur-service
+    container_name: kazanova-utilisateur-service
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db-utilisateur:3306/db_utilisateur?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: kazanova
+      SPRING_DATASOURCE_PASSWORD: kazanova_password
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: kazanova
+      SPRING_RABBITMQ_PASSWORD: kazanova_password
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:-KazanovaSuperSecretKeyForJwtSigningMustBeAtLeast256BitsLong2026!}
+    depends_on:
+      db-utilisateur:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - kazanova-net
+
+  # =========================================================================
+  # À COMPLÉTER PAR L'ÉQUIPE (Amr Zoghlami / DevOps) :
+  # - db-bien (postgres:16)       + bien-service (:8082)       [Yosr Larbech]
+  # - db-visite (mysql:8.0)       + visite-service (:8083)     [Emna Ben Ayed]
+  # - db-offre (mysql:8.0)        + offre-service (:8084)      [Amr Zoghlami]
+  # - db-engagement (mysql:8.0)   + engagement-service (:8085) [Med Montassar Aoussji]
+  # - frontend (Angular + nginx)  (:80)
+  # =========================================================================
+
+networks:
+  kazanova-net:
+    driver: bridge
+
+volumes:
+  db_utilisateur_data:

@@ -1,0 +1,107 @@
+server:
+  port: ${SERVER_PORT:8088}
+
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      routes:
+        # 1. utilisateur-service (:8081)
+        - id: utilisateur-service
+          uri: lb://utilisateur-service
+          predicates:
+            - Path=/api/auth/**, /api/utilisateurs/**, /api/admin/utilisateurs/**
+
+        - id: utilisateur-service-docs
+          uri: lb://utilisateur-service
+          predicates:
+            - Path=/utilisateur-service/v3/api-docs
+          filters:
+            - RewritePath=/utilisateur-service/v3/api-docs, /v3/api-docs
+
+        # 2. bien-service (:8082) - Yosr Larbech
+        - id: bien-service
+          uri: lb://bien-service
+          predicates:
+            - Path=/api/biens/**, /api/admin/biens/**
+
+        - id: bien-service-docs
+          uri: lb://bien-service
+          predicates:
+            - Path=/bien-service/v3/api-docs
+          filters:
+            - RewritePath=/bien-service/v3/api-docs, /v3/api-docs
+
+        # 3. visite-service (:8083) - Emna Ben Ayed
+        - id: visite-service
+          uri: lb://visite-service
+          predicates:
+            - Path=/api/visites/**, /api/disponibilites/**
+
+        - id: visite-service-docs
+          uri: lb://visite-service
+          predicates:
+            - Path=/visite-service/v3/api-docs
+          filters:
+            - RewritePath=/visite-service/v3/api-docs, /v3/api-docs
+
+        # 4. offre-service (:8084) - Amr Zoghlami
+        - id: offre-service
+          uri: lb://offre-service
+          predicates:
+            - Path=/api/offres/**, /api/contrats/**
+
+        - id: offre-service-docs
+          uri: lb://offre-service
+          predicates:
+            - Path=/offre-service/v3/api-docs
+          filters:
+            - RewritePath=/offre-service/v3/api-docs, /v3/api-docs
+
+        # 5. engagement-service (:8085) - Med Montassar Aoussji
+        - id: engagement-service
+          uri: lb://engagement-service
+          predicates:
+            - Path=/api/alertes/**, /api/notifications/**, /api/favoris/**, /api/avis/**
+
+        - id: engagement-service-docs
+          uri: lb://engagement-service
+          predicates:
+            - Path=/engagement-service/v3/api-docs
+          filters:
+            - RewritePath=/engagement-service/v3/api-docs, /v3/api-docs
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: ${JWT_SECRET:KazanovaSuperSecretKeyForJwtSigningMustBeAtLeast256BitsLong2026!}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: utilisateur-service
+        url: /utilisateur-service/v3/api-docs
+      - name: bien-service
+        url: /bien-service/v3/api-docs
+      - name: visite-service
+        url: /visite-service/v3/api-docs
+      - name: offre-service
+        url: /offre-service/v3/api-docs
+      - name: engagement-service
+        url: /engagement-service/v3/api-docs
