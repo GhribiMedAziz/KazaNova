@@ -77,10 +77,11 @@ public class JwtAuthGlobalFilter implements GlobalFilter, Ordered {
                 || path.endsWith("/v3/api-docs")) {
             return true;
         }
-        // Lecture publique : recherche de biens, consultation d'agents et avis publics
+        // Lecture publique : recherche de biens (sauf /api/biens/mes-biens), agents, fiche utilisateur publique (/api/utilisateurs/{id}) et avis
         if (method == HttpMethod.GET) {
-            return path.startsWith("/api/biens")
+            return (path.startsWith("/api/biens") && !path.startsWith("/api/biens/mes-biens"))
                     || path.equals("/api/utilisateurs/agents")
+                    || path.matches("^/api/utilisateurs/\\d+$")
                     || path.startsWith("/api/avis/agent/");
         }
         return false;

@@ -22,6 +22,25 @@ services:
       timeout: 5s
       retries: 10
 
+  db-bien:
+    image: postgres:16
+    container_name: kazanova-db-bien
+    environment:
+      POSTGRES_DB: db_bien
+      POSTGRES_USER: kazanova
+      POSTGRES_PASSWORD: kazanova_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_bien_data:/var/lib/postgresql/data
+    networks:
+      - kazanova-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kazanova -d db_bien"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
   rabbitmq:
     image: rabbitmq:3-management
     container_name: kazanova-rabbitmq
@@ -101,9 +120,36 @@ services:
     networks:
       - kazanova-net
 
+  bien-service:
+    build:
+      context: ./bien-service
+    container_name: kazanova-bien-service
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db-bien:5432/db_bien
+      SPRING_DATASOURCE_USERNAME: kazanova
+      SPRING_DATASOURCE_PASSWORD: kazanova_password
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: kazanova
+      SPRING_RABBITMQ_PASSWORD: kazanova_password
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://eureka-server:8761/eureka/
+      JWT_SECRET: ${JWT_SECRET:-KazanovaSuperSecretKeyForJwtSigningMustBeAtLeast256BitsLong2026!}
+    volumes:
+      - bien_uploads_data:/app/uploads
+    depends_on:
+      db-bien:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_healthy
+    networks:
+      - kazanova-net
+
   # =========================================================================
   # À COMPLÉTER PAR L'ÉQUIPE (Amr Zoghlami / DevOps) :
-  # - db-bien (postgres:16)       + bien-service (:8082)       [Yosr Larbech]
   # - db-visite (mysql:8.0)       + visite-service (:8083)     [Emna Ben Ayed]
   # - db-offre (mysql:8.0)        + offre-service (:8084)      [Amr Zoghlami]
   # - db-engagement (mysql:8.0)   + engagement-service (:8085) [Med Montassar Aoussji]
@@ -116,3 +162,5 @@ networks:
 
 volumes:
   db_utilisateur_data:
+  db_bien_data:
+  bien_uploads_data:

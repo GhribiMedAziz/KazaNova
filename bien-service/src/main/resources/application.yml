@@ -1,0 +1,67 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: bien-service
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/db_bien}
+    username: ${SPRING_DATASOURCE_USERNAME:kazanova}
+    password: ${SPRING_DATASOURCE_PASSWORD:kazanova_password}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 30MB
+
+  rabbitmq:
+    host: ${SPRING_RABBITMQ_HOST:localhost}
+    port: ${SPRING_RABBITMQ_PORT:5672}
+    username: ${SPRING_RABBITMQ_USERNAME:kazanova}
+    password: ${SPRING_RABBITMQ_PASSWORD:kazanova_password}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: ${JWT_SECRET:KazanovaSuperSecretKeyForJwtSigningMustBeAtLeast256BitsLong2026!}
+
+kazanova:
+  uploads:
+    dir: ${UPLOADS_DIR:./uploads}
+  rabbitmq:
+    exchange: kazanova.exchange
+    bien-publie-routing-key: bien.publie
+    offre-acceptee-queue: bien.offre.queue
+    offre-acceptee-routing-key: offre.acceptee
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

@@ -24,10 +24,10 @@ import { AuthService } from './core/services/auth.service';
         </p>
 
         <div class="footer-links">
-          <a [routerLink]="auth.isLoggedIn() ? '/profil' : '/login'" class="footer-link">
+          <a [routerLink]="auth.isAgent() || auth.isAdmin() ? '/agent/biens' : '/login'" class="footer-link">
             Espace agent <span>↗</span>
           </a>
-          <a [routerLink]="auth.isAdmin() ? '/admin/utilisateurs' : '/login'" class="footer-link">
+          <a [routerLink]="auth.isAdmin() ? '/admin/biens' : '/login'" class="footer-link">
             Administration <span>↗</span>
           </a>
         </div>

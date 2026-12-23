@@ -10,6 +10,7 @@ eureka:
     hostname: localhost
   server:
     enable-self-preservation: false
+    response-cache-update-interval-ms: 3000
   client:
     register-with-eureka: false
     fetch-registry: false

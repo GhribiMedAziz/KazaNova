@@ -21,6 +21,10 @@ export class UserService {
     return this.http.get<Utilisateur[]>(`${this.baseUrl}/utilisateurs/agents`);
   }
 
+  getUtilisateurById(id: number): Observable<Utilisateur> {
+    return this.http.get<Utilisateur>(`${this.baseUrl}/utilisateurs/${id}`);
+  }
+
   // Endpoints réservés au rôle ADMIN
   listerTousLesUtilisateurs(): Observable<Utilisateur[]> {
     return this.http.get<Utilisateur[]>(`${this.baseUrl}/admin/utilisateurs`);

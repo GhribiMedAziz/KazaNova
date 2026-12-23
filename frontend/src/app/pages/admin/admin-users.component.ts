@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { UserService } from '../../core/services/user.service';
 import { AuthService } from '../../core/services/auth.service';
 import { Role, Utilisateur } from '../../core/models/user.model';
@@ -8,7 +9,7 @@ import { Role, Utilisateur } from '../../core/models/user.model';
 @Component({
   selector: 'app-admin-users',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   template: `
     <div class="admin-shell">
       <!-- SIDEBAR BORDEAUX FONCÉ (FIDÈLE À LA MAQUETTE FIGMA) -->
@@ -38,6 +39,9 @@ import { Role, Utilisateur } from '../../core/models/user.model';
             <span>Administrateurs</span>
             <span class="pill-count">{{ countByRole('ADMIN') }}</span>
           </button>
+
+          <div class="sidebar-divider"></div>
+          <a routerLink="/admin/biens" class="sidebar-link">Modérer les annonces ↗</a>
         </nav>
 
         <p class="sidebar-note">
@@ -204,6 +208,15 @@ import { Role, Utilisateur } from '../../core/models/user.model';
       font-size: 0.78rem;
       opacity: 0.85;
     }
+    .sidebar-divider { height: 1px; background: rgba(255, 255, 255, 0.12); margin: 0.75rem 0; }
+    .sidebar-link {
+      padding: 0.7rem 0.9rem;
+      border-radius: 9px;
+      color: var(--kz-gold-cta);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .sidebar-link:hover { background: rgba(255, 255, 255, 0.08); }
     .sidebar-note {
       margin-top: auto;
       padding: 0.85rem;

@@ -17,14 +17,17 @@ import { KazanovaLogoComponent } from '../logo/kazanova-logo.component';
 
         <nav class="nav-links">
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
-          <a routerLink="/" fragment="selection">Acheter</a>
-          <a routerLink="/" fragment="selection">Louer</a>
-          <a routerLink="/" fragment="esprit">Nos services</a>
+          <a routerLink="/biens" [queryParams]="{ typeTransaction: 'VENTE' }">Acheter</a>
+          <a routerLink="/biens" [queryParams]="{ typeTransaction: 'LOCATION' }">Louer</a>
+          @if (auth.isAgent() || auth.isAdmin()) {
+            <a routerLink="/agent/biens" routerLinkActive="active">Mes biens</a>
+          }
           @if (auth.isLoggedIn()) {
             <a routerLink="/profil" routerLinkActive="active">Mon profil</a>
           }
           @if (auth.isAdmin()) {
-            <a routerLink="/admin/utilisateurs" routerLinkActive="active">Administration</a>
+            <a routerLink="/admin/biens" routerLinkActive="active">Modération</a>
+            <a routerLink="/admin/utilisateurs" routerLinkActive="active">Utilisateurs</a>
           }
         </nav>
 

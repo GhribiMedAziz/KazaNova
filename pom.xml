@@ -15,5 +15,6 @@
         <module>eureka-server</module>
         <module>api-gateway</module>
         <module>utilisateur-service</module>
+        <module>bien-service</module>
     </modules>
 </project>

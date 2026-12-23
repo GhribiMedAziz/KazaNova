@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { UserService } from '../../core/services/user.service';
 import { AuthService } from '../../core/services/auth.service';
-import { Bien, BienService } from '../../core/services/bien.service';
+import { Bien, BienService, TypeBien } from '../../core/services/bien.service';
 import { Utilisateur } from '../../core/models/user.model';
 
 @Component({
@@ -165,7 +165,7 @@ import { Utilisateur } from '../../core/models/user.model';
       } @else {
         <div class="properties-grid">
           @for (bien of displayedBiens(); track bien.id) {
-            <article class="property-card">
+            <a [routerLink]="['/biens', bien.id]" class="property-card">
               <div class="property-img-wrap">
                 <img [src]="getMainPhoto(bien)" [alt]="bien.titre" />
                 <span class="prop-badge">{{ bien.typeTransaction === 'LOCATION' ? 'À LOUER' : 'À VENDRE' }}</span>
@@ -186,7 +186,7 @@ import { Utilisateur } from '../../core/models/user.model';
                   <span class="arrow-circle">→</span>
                 </div>
               </div>
-            </article>
+            </a>
           }
         </div>
       }
@@ -737,7 +737,7 @@ export class HomeComponent implements OnInit {
 
   readonly transaction = signal<'VENTE' | 'LOCATION'>('VENTE');
   readonly ville = signal('');
-  readonly typeBien = signal('');
+  readonly typeBien = signal<'' | TypeBien>('');
   readonly budgetMax = signal<number | null>(null);
 
   readonly allBiens = signal<Bien[]>([]);
@@ -828,7 +828,6 @@ export class HomeComponent implements OnInit {
   }
 
   getMainPhoto(bien: Bien): string {
-    const main = bien.photos?.find((p) => p.principale) ?? bien.photos?.[0];
-    return main?.url || 'https://vocal-peony-00801757.figma.site/images/villa-kazanova.png';
+    return this.bienService.getMainPhoto(bien);
   }
 }
